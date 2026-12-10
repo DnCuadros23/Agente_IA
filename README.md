@@ -29,8 +29,13 @@ y un conjunto de scripts captura, convierte y organiza la información automáti
 ```
 Las plantillas de notas e índices están en `templates/`.
 
+## Requisitos
+- [Obsidian](https://obsidian.md/): la bóveda es la memoria del sistema.
+- [Claude Code](https://docs.claude.com/en/docs/claude-code/overview): el agente que lee, clasifica y trabaja sobre la bóveda.
+- Python 3.10 o superior y [ffmpeg](https://ffmpeg.org/) (Whisper lo necesita para leer audio).
+
 ## Instalación (Windows)
-1. Instala Python 3.10 o superior y [ffmpeg](https://ffmpeg.org/) (Whisper lo necesita para leer audio).
+1. Instala los requisitos.
 2. Instala las dependencias:
    ```powershell
    pip install openai-whisper nbconvert "markitdown[all]"
