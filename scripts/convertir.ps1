@@ -1,12 +1,15 @@
 ﻿<#
 .SYNOPSIS
-  Convierte a Markdown lo que hay en la Bandeja de la bóveda y lo deja listo para clasificar.
+  Procesa la entrada única de la bóveda (00_Bandeja/_entrada/) y deja todo en Markdown listo para archivar.
 .DESCRIPTION
+  Recorre _entrada/ y sus subcarpetas (una por proyecto) y respeta la subcarpeta en la salida:
+    _entrada/<proyecto>/archivo.pdf  ->  00_Bandeja/<proyecto>/archivo.md
   - Audio  -> transcripción local con Whisper
   - .ipynb -> nbconvert
+  - .md    -> se mueve tal cual (solo se le agrega YAML si no lo tiene)
   - Otros  -> markitdown (PDF, DOCX, PPTX, XLSX, HTML...)
-  A cada .md le agrega un encabezado YAML (fuente, fecha, tipo), mueve el original a
-  _entrada/procesados/ y registra todo en _sistema/logs/.
+  El original convertido va a 00_Bandeja/_procesados/<proyecto>/.
+  Cada archivo deja una línea en 00_Bandeja/_registro.md: fecha | original | tipo | destino | estado.
 .EXAMPLE
   .\convertir.ps1
   .\convertir.ps1 -Boveda "D:\MiBoveda" -ModeloWhisper small
@@ -19,23 +22,31 @@ param(
 )
 
 # ================= CONFIGURACIÓN =================
-$carpetaEntrada    = Join-Path $Boveda '00_Bandeja\_entrada'
-$carpetaSalida     = Join-Path $Boveda '00_Bandeja'
-$carpetaProcesados = Join-Path $carpetaEntrada 'procesados'
-$carpetaLogs       = Join-Path $Boveda '_sistema\logs'
-$archivoLog        = Join-Path $carpetaLogs ("convertir_{0}.log" -f (Get-Date -Format 'yyyy-MM'))
+$carpetaBandeja    = Join-Path $Boveda '00_Bandeja'
+$carpetaEntrada    = Join-Path $carpetaBandeja '_entrada'
+$carpetaProcesados = Join-Path $carpetaBandeja '_procesados'
+$archivoRegistro   = Join-Path $carpetaBandeja '_registro.md'
 $extensionesAudio  = @('.mp3', '.wav', '.ogg', '.m4a', '.flac', '.aac')
 # =================================================
 
 $utf8SinBOM = New-Object System.Text.UTF8Encoding($false)
 
-function Escribir-Log([string]$estado, [string]$archivo, [string]$detalle = '') {
-    $linea = '{0} | {1,-8} | {2} | {3}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $estado, $archivo, $detalle
-    Add-Content -Path $archivoLog -Value $linea -Encoding UTF8
+function Ruta-Relativa([string]$ruta) {
+    return $ruta.Substring($Boveda.TrimEnd('\').Length + 1).Replace('\', '/')
+}
+
+function Escribir-Registro([string]$original, [string]$tipo, [string]$destino, [string]$estado) {
+    if (-not (Test-Path $archivoRegistro)) {
+        $cabecera = "# Registro de la Bandeja`n`n| fecha | archivo original | tipo | destino | estado |`n|---|---|---|---|---|`n"
+        [System.IO.File]::WriteAllText($archivoRegistro, $cabecera, $utf8SinBOM)
+    }
+    $celdas = @((Get-Date -Format 'yyyy-MM-dd HH:mm'), $original, $tipo, $destino, $estado) | ForEach-Object { $_ -replace '\|', '\|' }
+    [System.IO.File]::AppendAllText($archivoRegistro, ('| ' + ($celdas -join ' | ') + " |`n"), $utf8SinBOM)
 }
 
 function Agregar-Encabezado([string]$rutaMd, [string]$fuente, [string]$tipo) {
     $contenido = [System.IO.File]::ReadAllText($rutaMd)
+    if ($contenido.TrimStart().StartsWith('---')) { return }   # ya trae YAML: no se toca
     $yaml = @(
         '---'
         "fuente: `"$($fuente -replace '"', "'")`""
@@ -48,10 +59,12 @@ function Agregar-Encabezado([string]$rutaMd, [string]$fuente, [string]$tipo) {
     [System.IO.File]::WriteAllText($rutaMd, $yaml + $contenido, $utf8SinBOM)
 }
 
-function Mover-Procesado([System.IO.FileInfo]$archivo) {
-    $destino = Join-Path $carpetaProcesados $archivo.Name
+function Mover-Procesado([System.IO.FileInfo]$archivo, [string]$subcarpeta) {
+    $dirDestino = if ($subcarpeta) { Join-Path $carpetaProcesados $subcarpeta } else { $carpetaProcesados }
+    if (-not (Test-Path $dirDestino)) { New-Item -ItemType Directory -Path $dirDestino | Out-Null }
+    $destino = Join-Path $dirDestino $archivo.Name
     if (Test-Path $destino) {
-        $destino = Join-Path $carpetaProcesados ("{0}_{1}{2}" -f $archivo.BaseName, (Get-Date -Format 'yyyyMMdd-HHmmss'), $archivo.Extension)
+        $destino = Join-Path $dirDestino ("{0}_{1}{2}" -f $archivo.BaseName, (Get-Date -Format 'yyyyMMdd-HHmmss'), $archivo.Extension)
     }
     Move-Item -LiteralPath $archivo.FullName -Destination $destino
 }
@@ -62,11 +75,9 @@ if (-not (Test-Path $carpetaEntrada)) {
     Write-Host '   Revisa la ruta de la bóveda (parámetro -Boveda o variable AGENTE_IA_BOVEDA).' -ForegroundColor Red
     exit 1
 }
-foreach ($c in @($carpetaProcesados, $carpetaLogs)) {
-    if (-not (Test-Path $c)) { New-Item -ItemType Directory -Path $c | Out-Null }
-}
+if (-not (Test-Path $carpetaProcesados)) { New-Item -ItemType Directory -Path $carpetaProcesados | Out-Null }
 
-$archivos = @(Get-ChildItem -LiteralPath $carpetaEntrada -File | Where-Object { $_.Extension.ToLower() -ne '.md' })
+$archivos = @(Get-ChildItem -LiteralPath $carpetaEntrada -File -Recurse)
 if ($archivos.Count -eq 0) {
     Write-Host '📭 La bandeja de entrada está vacía.' -ForegroundColor Gray
     exit 0
@@ -75,23 +86,40 @@ if ($archivos.Count -eq 0) {
 $ok = 0; $saltados = 0; $errores = 0
 
 foreach ($archivo in $archivos) {
+    # Subcarpeta del proyecto dentro de _entrada (vacía si el archivo está suelto)
+    $subcarpeta   = $archivo.DirectoryName.Substring($carpetaEntrada.Length).Trim('\')
+    $carpetaSalida = if ($subcarpeta) { Join-Path $carpetaBandeja $subcarpeta } else { $carpetaBandeja }
+    if (-not (Test-Path $carpetaSalida)) { New-Item -ItemType Directory -Path $carpetaSalida | Out-Null }
+
     $nombreSalida = "$($archivo.BaseName).md"
     $rutaSalida   = Join-Path $carpetaSalida $nombreSalida
     $ext          = $archivo.Extension.ToLower().Trim()
+    $original     = if ($subcarpeta) { "$($subcarpeta.Replace('\','/'))/$($archivo.Name)" } else { $archivo.Name }
 
     if (Test-Path $rutaSalida) {
-        Write-Host "⏭️ Saltado (ya existe): $($archivo.Name)" -ForegroundColor Yellow
-        Escribir-Log 'SALTADO' $archivo.Name "ya existe $nombreSalida"
+        Write-Host "⏭️ Saltado (ya existe): $original" -ForegroundColor Yellow
+        Escribir-Registro $original '-' (Ruta-Relativa $rutaSalida) 'pendiente (ya existía)'
         $saltados++
         continue
     }
 
     $exito = $false
 
+    # 0. MARKDOWN: ya está listo, solo se mueve
+    if ($ext -eq '.md') {
+        $tipo = 'md'
+        Write-Host "📝 Moviendo Markdown: $original..." -ForegroundColor Blue
+        Move-Item -LiteralPath $archivo.FullName -Destination $rutaSalida
+        Agregar-Encabezado $rutaSalida $archivo.Name $tipo
+        Write-Host "✅ Listo para archivar: $nombreSalida" -ForegroundColor Green
+        Escribir-Registro $original $tipo (Ruta-Relativa $rutaSalida) 'pendiente'
+        $ok++
+        continue
+
     # 1. ARCHIVOS DE AUDIO
-    if ($extensionesAudio -contains $ext) {
+    } elseif ($extensionesAudio -contains $ext) {
         $tipo = 'audio'
-        Write-Host "🎙️ Transcribiendo audio local: $($archivo.Name)..." -ForegroundColor Magenta
+        Write-Host "🎙️ Transcribiendo audio local: $original..." -ForegroundColor Magenta
         # Las rutas van como argumentos (sys.argv), no dentro del código: así no fallan con comillas o tildes.
         $codigoPython = @'
 import sys, whisper
@@ -111,7 +139,7 @@ except Exception as e:
     # 2. NOTEBOOKS DE JUPYTER (.ipynb)
     } elseif ($ext -eq '.ipynb') {
         $tipo = 'notebook'
-        Write-Host "📓 Convirtiendo Notebook Jupyter: $($archivo.Name)..." -ForegroundColor DarkMagenta
+        Write-Host "📓 Convirtiendo Notebook Jupyter: $original..." -ForegroundColor DarkMagenta
         python -m nbconvert --to markdown $archivo.FullName --output-dir $carpetaSalida 2>$null
         if ($LASTEXITCODE -ne 0 -or -not (Test-Path $rutaSalida)) {
             # Reintento sin las salidas de las celdas (a veces son las que rompen la conversión)
@@ -122,7 +150,7 @@ except Exception as e:
     # 3. OTROS DOCUMENTOS (PDF, DOCX, etc.)
     } else {
         $tipo = 'documento'
-        Write-Host "⏳ Convirtiendo documento: $($archivo.Name) ($($archivo.Extension))..." -ForegroundColor Cyan
+        Write-Host "⏳ Convirtiendo documento: $original..." -ForegroundColor Cyan
         markitdown $archivo.FullName -o $rutaSalida 2>$null
         $exito = ($LASTEXITCODE -eq 0 -and (Test-Path $rutaSalida))
     }
@@ -132,17 +160,17 @@ except Exception as e:
 
     if ($exito) {
         Agregar-Encabezado $rutaSalida $archivo.Name $tipo
-        Mover-Procesado $archivo
+        Mover-Procesado $archivo $subcarpeta
         Write-Host "✅ Convertido con éxito: $nombreSalida" -ForegroundColor Green
-        Escribir-Log 'OK' $archivo.Name "$tipo -> $nombreSalida"
+        Escribir-Registro $original $tipo (Ruta-Relativa $rutaSalida) 'pendiente'
         $ok++
     } else {
-        Write-Host "❌ Error al convertir ($tipo): $($archivo.Name)" -ForegroundColor Red
+        Write-Host "❌ Error al convertir ($tipo): $original" -ForegroundColor Red
         if (Test-Path $rutaSalida) { Remove-Item $rutaSalida -Force }
-        Escribir-Log 'ERROR' $archivo.Name $tipo
+        Escribir-Registro $original $tipo (Ruta-Relativa $archivo.FullName) 'error'
         $errores++
     }
 }
 
 Write-Host ''
-Write-Host "Resumen: $ok convertidos, $saltados saltados, $errores con error. Log: $archivoLog" -ForegroundColor White
+Write-Host "Resumen: $ok listos, $saltados saltados, $errores con error. Registro: $archivoRegistro" -ForegroundColor White
