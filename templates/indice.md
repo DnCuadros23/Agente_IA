@@ -1,11 +1,14 @@
 ---
-tipo: indice
+nombre: Índice — {{title}}
+proyecto: {{title}}
+aliases: [{{title}}]
+tipo: proyecto        # proyecto | curso | area
+ciclo: no aplica      # ej. 2026-2 (solo cursos)
 estado: activo        # activo | pausado | terminado
-ciclo:                # ej. 2026-2 (solo cursos)
-actualizado: {{date}}
+relacionados: []      # ej. ["[[Estadística II]]", "[[Machine Learning]]"]
 ---
 
-# {{title}}
+# {{title}} — Índice
 
 ## Resumen (5 líneas)
 1.
@@ -14,11 +17,14 @@ actualizado: {{date}}
 4.
 5.
 
-## Estado actual
+## Temas
+- [[slug__tema]]: de qué trata
+
+## Links clave
 -
+
+## Pendientes
+- [ ]
 
 ## Conexiones
 - [[ ]]: por qué se relaciona
-
-## Próximos pasos
-- [ ]
