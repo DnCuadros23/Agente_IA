@@ -3,7 +3,44 @@
 Sistema personal de "segundo cerebro". Una bóveda de **Obsidian** funciona como memoria única,
 y un conjunto de scripts captura, convierte y organiza la información automáticamente.
 
-> Estado: en construcción. La bóveda con tus notas es tuya y local: este repo solo tiene el código.
+> Estado: en construcción. Este repo documenta el proceso y comparte el código, las plantillas y la guía.
+> No contiene notas personales: la bóveda de cada persona es privada y se queda en su computadora.
+
+## Por qué existe
+Quien estudia o trabaja con herramientas de IA suele tener su contexto repartido:
+- Cada proyecto vive en un chat separado, aunque los temas estén conectados. Lo que aprendes en
+  optimización sirve en machine learning, pero un chat no sabe lo que pasó en el otro.
+- El chat y el agente que trabaja con tus archivos tampoco comparten memoria: al cambiar de uno a otro,
+  toca explicar todo de nuevo.
+- Convertir, ordenar y archivar documentos a mano quita tiempo y se deja de hacer.
+
+## Relevancia
+- **Una memoria que es tuya:** las notas son archivos Markdown en tu computadora. Si cambias de
+  herramienta, tu información sigue contigo.
+- **Menos repetición:** el contexto se escribe una vez y se reutiliza en todos los proyectos.
+- **Menor costo:** el agente lee primero un índice y abre solo lo que necesita, en vez de leerlo todo.
+- **Replicable:** cualquier persona puede copiar la estructura y adaptarla a sus cursos o proyectos.
+
+## Objetivos
+**General:** construir un sistema personal de IA, con Obsidian como memoria única, que centralice el
+contexto de todos los proyectos, automatice la captura y las tareas repetitivas, y se use con una sola instrucción.
+
+| # | Objetivo específico | Se cumple cuando… | Estado |
+|---|---|---|---|
+| 1 | Memoria única | hay al menos 4 proyectos migrados y enlazados entre sí | Cumplido |
+| 2 | Captura automática | un archivo en la entrada se convierte y archiva sin pasos manuales | En curso |
+| 3 | Traspaso de contexto | se pasa del chat al agente, y al revés, con un solo bloque de texto | En curso |
+| 4 | Uso eficiente de modelos | las tareas simples usan por defecto el modelo más económico | Pendiente |
+| 5 | Conexiones | los audios del celular se transcriben solos y hay conexión con Calendar y Notion | Pendiente |
+| 6 | Interfaz simple | se puede usar por voz y desde una página web | Pendiente |
+| 7 | Instalable por otros | otra persona lo instala siguiendo solo este README | En curso |
+
+## Principios
+1. **Primero la memoria.** Todo lo demás depende de que la información esté ordenada.
+2. **Privacidad.** Las notas nunca se suben; aquí solo se comparte el método y el código.
+3. **Un solo punto de entrada.** Dejas los archivos en un lugar y no decides nada más.
+4. **Nada se borra sin confirmar.** Los originales se conservan y todo queda en un registro.
+5. **Por partes.** Cada fase se prueba y se corrige antes de empezar la siguiente.
 
 ## Cómo funciona
 Hay **un solo punto de entrada**. Tú dejas los archivos ahí y el sistema hace el resto:
@@ -91,8 +128,13 @@ Las plantillas están en `templates/`.
 3. Revisa `00_Bandeja/_registro.md` y archiva las notas pendientes en su proyecto.
 
 ## Hoja de ruta
-1. Memoria única: índices y enlaces entre temas.
-2. Captura automática: la conversión se dispara sola al soltar un archivo.
-3. Comandos y traspaso de contexto entre herramientas.
-4. Celular (Syncthing), Calendar, Notion y notificaciones.
-5. Voz, página web y finanzas personales.
+| Fase | Qué incluye | Estado |
+|---|---|---|
+| 0. Arranque | Estructura de la bóveda, plantillas y script de conversión | Terminada |
+| 1. Memoria única | Migrar el contexto de los proyectos, con índices y enlaces entre temas | En curso |
+| 2. Captura automática | La conversión se dispara sola al soltar un archivo | Pendiente |
+| 3. Comandos | Traspaso de contexto entre herramientas y modelo según la tarea | Pendiente |
+| 4. Celular y conexiones | Syncthing, Calendar, Notion y notificaciones | Pendiente |
+| 5. Interfaz | Voz, página web y finanzas personales | Pendiente |
+
+Este README se actualiza al cerrar cada fase.
