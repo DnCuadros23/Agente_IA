@@ -58,7 +58,8 @@ esa misma línea se cambia a `ok` con la ruta definitiva.
 ```
 
 Cada proyecto tiene un índice `<slug>__indice.md` y un archivo por tema `<slug>__<tema>.md`.
-El índice lleva `aliases: [Nombre legible]`, así puedes enlazarlo como `[[Nombre legible]]`.
+Para enlazar, apunta siempre al archivo: `[[<slug>__indice|Nombre legible]]`. El índice también lleva
+`aliases: [Nombre legible]`, pero en Obsidian los alias solo sirven para buscar y sugerir notas.
 Las plantillas están en `templates/`.
 
 ## Requisitos

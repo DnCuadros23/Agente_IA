@@ -5,7 +5,7 @@ aliases: [{{title}}]
 tipo: proyecto        # proyecto | curso | area
 ciclo: no aplica      # ej. 2026-2 (solo cursos)
 estado: activo        # activo | pausado | terminado
-relacionados: []      # ej. ["[[Estadística II]]", "[[Machine Learning]]"]
+relacionados: []      # ej. ["[[estadistica-ii__indice|Estadística II]]"]
 ---
 
 # {{title}} — Índice
