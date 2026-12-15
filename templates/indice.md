@@ -18,7 +18,7 @@ relacionados: []      # ej. ["[[estadistica-ii__indice|Estadística II]]"]
 5.
 
 ## Temas
-- [[slug__tema]]: de qué trata
+- [[<slug>__<tema>|Tema]]: de qué trata
 
 ## Links clave
 -
@@ -27,4 +27,4 @@ relacionados: []      # ej. ["[[estadistica-ii__indice|Estadística II]]"]
 - [ ]
 
 ## Conexiones
-- [[ ]]: por qué se relaciona
+- [[<slug>__indice|Nombre]]: por qué se relaciona
