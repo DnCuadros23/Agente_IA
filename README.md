@@ -152,19 +152,44 @@ Inicia sesión una vez con `claude auth login` y prográmalo:
 ```
 
 ### Comandos
-Tres comandos para Claude Code que leen y escriben en tu bóveda desde cualquier carpeta:
+Comandos para Claude Code que usan tu bóveda desde cualquier carpeta:
 
 | Comando | Qué hace |
 |---|---|
 | `/guardar [tema]` | Propone qué guardar de la conversación y en qué nota. Con tu confirmación escribe las notas, la bitácora y los pendientes |
 | `/contexto <proyecto>` | Lee el índice, los pendientes y lo último de la bitácora de un proyecto, y dice en qué va y qué sigue |
 | `/resumen-semana [pasada]` | Resume la semana, propone 3 prioridades y guarda la nota en `_sistema/semanas/` |
+| `/hoy` | Dice qué toca ahora, qué sigue y si hay algo importante, en 5 líneas |
+| `/semana` | Muestra lo importante de los próximos 7 días y qué conviene preparar |
+| `/agendar <qué, día y hora>` | Propone el evento con sus recordatorios, revisa choques y lo crea solo con tu confirmación |
 
 Usan `INICIO.md`, `CLAUDE.md` (las reglas de tu bóveda), `_sistema/bitacora.md` y `_sistema/pendientes.md`. Instálalos una vez, y otra si los cambias:
 ```powershell
 .\scripts\instalar-comandos.ps1
 ```
+Los tres últimos necesitan la conexión de Google Calendar de tu cuenta de Claude y tus reglas en `_sistema/agenda.md`
+(copia `templates/agenda.md`): qué calendarios usar, qué es importante y con cuánta anticipación avisar.
+
 Se editan en `comandos/`. Para desinstalarlos: `.\scripts\instalar-comandos.ps1 -Quitar`.
+
+### Resumen del día automático
+`resumen-dia.ps1` lee tu Google Calendar, los pendientes y el diario, y te muestra un aviso de Windows: qué toca ahora, qué sigue,
+qué tocaba antes, en qué trabajaste de verdad y lo importante. Un bloque del calendario no se da por hecho solo por estar ahí. Lo guarda en `_sistema/hoy.md`, solo en tu PC. Necesita la conexión de Google Calendar en tu
+cuenta de Claude y tus reglas en `_sistema/agenda.md`. Prográmalo una vez:
+```powershell
+.\scripts\instalar-resumen.ps1 -Hora 07:30
+```
+Si la PC estaba apagada, sale al encenderla. El detalle queda en `_sistema/logs/resumen-dia.log`.
+Para quitarlo: `.\scripts\instalar-resumen.ps1 -Quitar`.
+
+### Diario automático
+`diario.ps1` resume cada noche lo que conversaste con Claude Code en la carpeta de tu bóveda: qué hiciste, qué estudiaste, qué decidiste y
+qué quedó abierto. Lo guarda en `_sistema/diario/AAAA-MM-DD.md` y te avisa. Omite las sesiones automáticas, contrasta con la bitácora y
+los pendientes, y conserva lo que escribas en "Mis notas". Si no hubo sesiones, no gasta tokens. Prográmalo una vez:
+```powershell
+.\scripts\instalar-diario.ps1 -Hora 23:00
+```
+Para quitarlo: `.\scripts\instalar-diario.ps1 -Quitar`.
 
 ### Grabaciones desde el celular (opcional)
 [Syncthing](https://syncthing.net/) puede enviar la carpeta de la grabadora a `00_Bandeja/_entrada/grabaciones/`. Compártela como
