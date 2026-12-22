@@ -30,7 +30,7 @@ contexto de todos los proyectos, automatice la captura y las tareas repetitivas,
 | 1 | Memoria única | hay al menos 4 proyectos migrados y enlazados entre sí | Cumplido |
 | 2 | Captura automática | un archivo en la entrada se convierte y archiva sin pasos manuales | Cumplido |
 | 3 | Contexto a mano | un comando carga en qué va un proyecto y qué sigue | Cumplido |
-| 4 | Uso eficiente de modelos | las tareas simples usan por defecto el modelo más económico | En curso |
+| 4 | Uso eficiente de modelos | las tareas simples usan por defecto el modelo más económico | Cumplido |
 | 5 | Conexiones | los audios del celular se transcriben solos y hay conexión con Google Calendar | Cumplido |
 | 6 | Interfaz simple | se puede usar por voz y desde una página web | Pendiente |
 | 7 | Instalable por otros | otra persona lo instala siguiendo solo este README | En curso |
@@ -194,6 +194,21 @@ Para quitarlo: `.\scripts\instalar-diario.ps1 -Quitar`.
 ### Grabaciones desde el celular (opcional)
 [Syncthing](https://syncthing.net/) puede enviar la carpeta de la grabadora a `00_Bandeja/_entrada/grabaciones/`. Compártela como
 "solo enviar" en el celular y "solo recibir" en la PC: así, procesar un audio en la PC no lo borra del celular.
+
+### Cuánto gasta
+Medido el 22/12/2026 con el plan Pro, una corrida por tarea. El costo es el equivalente en la API que informa Claude Code: con el plan
+no se paga aparte, pero sirve para comparar.
+
+| Tarea | Modelo | Tokens de salida | Equivalente en API |
+|---|---|---|---|
+| Resumen del día | Haiku | 8 420 | USD 0.02 |
+| Diario | Sonnet | 2 908 | USD 0.30 |
+| Archivar 3 PDF cortos (4 páginas leídas como imagen) | Sonnet | 10 846 | USD 0.33 |
+| Archivar una clase de 84 láminas (38 leídas como imagen) | Sonnet | 18 114 | USD 0.72 |
+| Sin nada pendiente o sin cambios | ninguno | 0 | 0 |
+
+El archivado no carga las conexiones de tu cuenta de Claude (`--strict-mcp-config`): así empieza con unos 11 000 tokens de contexto en vez de 201 000.
+Cada corrida anota su gasto en `_sistema/logs/`.
 
 ## Hoja de ruta
 | Fase | Qué incluye | Estado |
