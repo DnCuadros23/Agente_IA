@@ -97,7 +97,7 @@ avisan además en `_sistema/preguntas.md`. Cuando la nota se archiva en su desti
 ├── 03_Areas/            ← temas continuos (deporte, finanzas…)
 ├── 04_Recursos/         ← material de referencia
 ├── 05_Archivo/          ← lo terminado
-├── _sistema/            ← plantillas y bitácora
+├── _sistema/            ← plantillas, bitácora, pendientes y resúmenes semanales
 └── INICIO.md            ← mapa general: una línea por proyecto o curso
 ```
 
@@ -151,6 +151,21 @@ Inicia sesión una vez con `claude auth login` y prográmalo:
 .\scripts\instalar-archivado.ps1 -Horas 12
 ```
 
+### Comandos
+Tres comandos para Claude Code que leen y escriben en tu bóveda desde cualquier carpeta:
+
+| Comando | Qué hace |
+|---|---|
+| `/guardar [tema]` | Propone qué guardar de la conversación y en qué nota. Con tu confirmación escribe las notas, la bitácora y los pendientes |
+| `/contexto <proyecto>` | Lee el índice, los pendientes y lo último de la bitácora de un proyecto, y dice en qué va y qué sigue |
+| `/resumen-semana [pasada]` | Resume la semana, propone 3 prioridades y guarda la nota en `_sistema/semanas/` |
+
+Usan `INICIO.md`, `CLAUDE.md` (las reglas de tu bóveda), `_sistema/bitacora.md` y `_sistema/pendientes.md`. Instálalos una vez, y otra si los cambias:
+```powershell
+.\scripts\instalar-comandos.ps1
+```
+Se editan en `comandos/`. Para desinstalarlos: `.\scripts\instalar-comandos.ps1 -Quitar`.
+
 ### Grabaciones desde el celular (opcional)
 [Syncthing](https://syncthing.net/) puede enviar la carpeta de la grabadora a `00_Bandeja/_entrada/grabaciones/`. Compártela como
 "solo enviar" en el celular y "solo recibir" en la PC: así, procesar un audio en la PC no lo borra del celular.
@@ -161,7 +176,7 @@ Inicia sesión una vez con `claude auth login` y prográmalo:
 | 0. Arranque | Estructura de la bóveda, plantillas y script de conversión | Terminada |
 | 1. Memoria única | Migrar el contexto de los proyectos, con índices y enlaces entre temas | Terminada |
 | 2. Captura automática | La conversión se dispara sola al soltar un archivo | Terminada |
-| 3. Comandos | Traspaso de contexto entre herramientas y modelo según la tarea | Pendiente |
+| 3. Comandos | Guardar lo trabajado, cargar el contexto de un proyecto y resumir la semana | En curso |
 | 4. Celular y conexiones | Syncthing (listo), Google Calendar y notificaciones | En curso |
 | 5. Interfaz | Voz, página web y finanzas personales | Pendiente |
 
