@@ -44,7 +44,7 @@ Anotar "Inicio: $($pendientes.Count) por procesar, modelo $Modelo"
 Push-Location $Boveda
 try {
     $respuesta = $encargo | & $claude -p --output-format json --model $Modelo --max-turns $MaxTurnos `
-        --tools 'Read,Glob,Grep,Edit,Write' --permission-mode acceptEdits --permission-prompts none `
+        --tools 'Read,Glob,Grep,Edit,Write' --strict-mcp-config --permission-mode acceptEdits --permission-prompts none `
         --disallowedTools 'Edit(/CLAUDE.md)' 'Edit(/.claude/**)' 'Edit(/.obsidian/**)'
     $codigo = $LASTEXITCODE
 } finally { Pop-Location }
