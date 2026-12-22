@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  Instala los comandos /guardar, /contexto y /resumen-semana en Claude Code, para usarlos desde cualquier carpeta.
+  Instala los comandos de comandos/ (/guardar, /contexto, /hoy, /agendar…) en Claude Code, para usarlos desde cualquier carpeta.
 .DESCRIPTION
   Copia cada carpeta de comandos/ a ~/.claude/skills y escribe en ella la ruta de tu bóveda.
   Vuelve a ejecutarlo si cambias un comando o mueves la bóveda.
