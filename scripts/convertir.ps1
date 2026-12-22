@@ -27,6 +27,8 @@ $carpetaEntrada    = Join-Path $carpetaBandeja '_entrada'
 $carpetaProcesados = Join-Path $carpetaBandeja '_procesados'
 $archivoRegistro   = Join-Path $carpetaBandeja '_registro.md'
 $extensionesAudio  = @('.mp3', '.wav', '.ogg', '.m4a', '.flac', '.aac')
+$versionPython     = '-3.13'   # versión de Python que tiene markitdown (lanzador py)
+$minimoPorPagina   = 60        # un PDF con menos caracteres por página se toma como escaneado o manuscrito
 # =================================================
 
 $utf8SinBOM = New-Object System.Text.UTF8Encoding($false)
@@ -69,6 +71,19 @@ function Mover-Procesado([System.IO.FileInfo]$archivo, [string]$subcarpeta) {
     Move-Item -LiteralPath $archivo.FullName -Destination $destino
 }
 
+# Caracteres con texto real por página de un PDF (-1 si no se pudo medir)
+function Medir-TextoPdf([string]$rutaPdf) {
+    $codigoPython = @'
+import sys, pypdfium2
+pdf = pypdfium2.PdfDocument(sys.argv[1])
+total = sum(len(''.join(pagina.get_textpage().get_text_range().split())) for pagina in pdf)
+print(total // max(len(pdf), 1))
+'@
+    $medida = py $versionPython -c $codigoPython $rutaPdf 2>$null
+    if ($LASTEXITCODE -ne 0) { return -1 }
+    return [int]($medida | Select-Object -Last 1)
+}
+
 # --- Comprobaciones iniciales ---
 if (-not (Test-Path $carpetaEntrada)) {
     Write-Host "❌ No existe la carpeta de entrada: $carpetaEntrada" -ForegroundColor Red
@@ -83,7 +98,18 @@ if ($archivos.Count -eq 0) {
     exit 0
 }
 
-$ok = 0; $saltados = 0; $errores = 0
+# Si hay documentos, markitdown tiene que cargar. Si no, se detiene aquí sin tocar ni registrar nada.
+$documentos = @($archivos | Where-Object { $_.Extension -notin (@('.md', '.ipynb') + $extensionesAudio) })
+if ($documentos.Count -gt 0) {
+    py $versionPython -c 'import markitdown' 2>$null
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "❌ markitdown no carga en Python $versionPython (código $LASTEXITCODE). No se tocó ningún archivo." -ForegroundColor Red
+        Write-Host '   Código -1073741819: actualiza Microsoft Visual C++ Redistributable x64.' -ForegroundColor Red
+        exit 1
+    }
+}
+
+$ok = 0; $saltados = 0; $errores = 0; $escaneados = 0
 
 foreach ($archivo in $archivos) {
     # Subcarpeta del proyecto dentro de _entrada (vacía si el archivo está suelto)
@@ -150,8 +176,18 @@ except Exception as e:
     # 3. OTROS DOCUMENTOS (PDF, DOCX, etc.)
     } else {
         $tipo = 'documento'
+        if ($ext -eq '.pdf') {
+            $porPagina = Medir-TextoPdf $archivo.FullName
+            if ($porPagina -ge 0 -and $porPagina -lt $minimoPorPagina) {
+                # Sin texto útil: no se genera .md y el original se queda en _entrada
+                Write-Host "🖼️ Escaneado o manuscrito ($porPagina caracteres por página): $original" -ForegroundColor Yellow
+                Escribir-Registro $original $tipo (Ruta-Relativa $archivo.FullName) 'escaneado'
+                $escaneados++
+                continue
+            }
+        }
         Write-Host "⏳ Convirtiendo documento: $original..." -ForegroundColor Cyan
-        markitdown $archivo.FullName -o $rutaSalida 2>$null
+        py $versionPython -m markitdown $archivo.FullName -o $rutaSalida 2>$null
         $exito = ($LASTEXITCODE -eq 0 -and (Test-Path $rutaSalida))
     }
 
@@ -173,4 +209,4 @@ except Exception as e:
 }
 
 Write-Host ''
-Write-Host "Resumen: $ok listos, $saltados saltados, $errores con error. Registro: $archivoRegistro" -ForegroundColor White
+Write-Host "Resumen: $ok listos, $saltados saltados, $escaneados escaneados, $errores con error. Registro: $archivoRegistro" -ForegroundColor White
