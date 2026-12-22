@@ -49,7 +49,7 @@ Hay **un solo punto de entrada**. Tú dejas los archivos ahí y el sistema hace 
 00_Bandeja/_entrada/<proyecto>/   ← 1. dejas aquí tus archivos (PDF, DOCX, audio, ipynb, .md…)
             │
             ▼  convertir.ps1
-00_Bandeja/<proyecto>/            ← 2. sala de espera: notas en Markdown listas para archivar
+00_Bandeja/_por_archivar/<proyecto>/ ← 2. sala de espera: notas en Markdown listas para archivar
 00_Bandeja/_procesados/<proyecto>/← 3. los originales ya convertidos
 00_Bandeja/_registro.md           ← 4. una línea por archivo
             │
@@ -58,9 +58,14 @@ Hay **un solo punto de entrada**. Tú dejas los archivos ahí y el sistema hace 
 ```
 
 `scripts/convertir.ps1` recorre `_entrada/` y sus subcarpetas, y respeta la subcarpeta del proyecto en la salida:
-- **Audios** (`.mp3 .wav .ogg .m4a .flac .aac`): los transcribe con Whisper, en local.
+- **Audios** (`.mp3 .wav .ogg .m4a .flac .aac`): los transcribe con Whisper, en local y en español. Los que están en
+  una carpeta que empieza con `ingles` se transcriben en inglés. El idioma se cambia con `-Idioma`.
 - **Notebooks** (`.ipynb`): los convierte con nbconvert.
-- **Documentos** (PDF, DOCX, PPTX, XLSX, HTML…): los convierte con markitdown.
+- **PDF:** decide página por página. El texto limpio se extrae en local; las fórmulas, figuras y escaneos se guardan
+  como imagen en `00_Bandeja/_por_leer/` para que los lea el agente, y las láminas repetidas de una animación se omiten.
+- **Fotos** (`.png .jpg .webp`): quedan por leer.
+- **Código y texto** (`.py .cpp .sql .txt`…): se copian completos.
+- **Otros documentos** (DOCX, PPTX, XLSX, HTML…): los convierte con markitdown.
 - **Markdown** (`.md`): los mueve tal cual, porque ya están listos.
 
 A cada nota le agrega un encabezado YAML (`fuente`, `fecha`, `tipo`), si no lo tiene. Si la conversión falla
@@ -72,17 +77,19 @@ o deja una nota vacía, el original se queda en `_entrada/` y se marca como erro
 ```
 | fecha | archivo original | tipo | destino | estado |
 |---|---|---|---|---|
-| 2026-01-15 10:30 | mi-proyecto/apuntes.pdf | documento | 00_Bandeja/mi-proyecto/apuntes.md | pendiente |
+| 2026-01-15 10:30 | mi-proyecto/apuntes.pdf | documento | 00_Bandeja/_por_archivar/mi-proyecto/apuntes.md | pendiente |
 ```
 
-El script escribe cada línea como `pendiente` (o `error`). Cuando la nota se archiva en su destino final,
-esa misma línea se cambia a `ok` con la ruta definitiva.
+El script escribe cada línea como `pendiente`, `por leer` (el agente debe completar esas páginas) o `error`. Los errores se
+avisan además en `_sistema/preguntas.md`. Cuando la nota se archiva en su destino final, esa misma línea se cambia a `ok` con la ruta definitiva.
 
 ## Estructura de la bóveda
 ```
 <tu-boveda>/
 ├── 00_Bandeja/
 │   ├── _entrada/        ← único lugar donde dejas archivos (una subcarpeta por proyecto)
+│   ├── _por_leer/       ← imágenes que debe leer el agente
+│   ├── _por_archivar/   ← notas convertidas, a la espera de su destino
 │   ├── _procesados/     ← originales ya convertidos
 │   └── _registro.md     ← registro de todo lo que entra
 ├── 01_Proyectos/        ← un proyecto por carpeta
@@ -102,13 +109,13 @@ Las plantillas están en `templates/`.
 ## Requisitos
 - [Obsidian](https://obsidian.md/): la bóveda es la memoria del sistema.
 - [Claude Code](https://docs.claude.com/en/docs/claude-code/overview): el agente que lee, clasifica y trabaja sobre la bóveda.
-- Python 3.10 o superior y [ffmpeg](https://ffmpeg.org/) (Whisper lo necesita para leer audio).
+- Python 3.13 (los scripts lo llaman con `py -3.13`; se cambia en `$versionPython`, al inicio de `convertir.ps1`) y [ffmpeg](https://ffmpeg.org/) (Whisper lo necesita para leer audio).
 
 ## Instalación (Windows)
 1. Instala los requisitos.
 2. Instala las dependencias de Python:
    ```powershell
-   pip install openai-whisper nbconvert "markitdown[all]"
+   py -3.13 -m pip install openai-whisper nbconvert pypdfium2 pillow "markitdown[all]"
    ```
 3. Crea la estructura de carpetas de arriba en tu bóveda de Obsidian y copia las plantillas de `templates/`.
 4. Indica dónde está tu bóveda:
@@ -127,14 +134,35 @@ Las plantillas están en `templates/`.
    transcribir mejor (más lento; los modelos son `tiny`, `base`, `small`, `medium` y `large`).
 3. Revisa `00_Bandeja/_registro.md` y archiva las notas pendientes en su proyecto.
 
+### Captura automática
+Para no ejecutar `convertir.ps1` a mano, instala la captura una sola vez:
+```powershell
+.\scripts\instalar-captura.ps1
+```
+Desde entonces `vigilar.ps1` arranca con tu sesión de Windows, sin ventana, y convierte cada archivo cuando termina
+de copiarse a `_entrada/`. Lo que falla se queda ahí y no se reintenta hasta que el archivo cambie.
+El detalle queda en `_sistema/logs/captura.log`. Para desinstalarla: `.\scripts\instalar-captura.ps1 -Quitar`.
+
+### Archivado automático
+`archivar.ps1` ejecuta el agente sin ventana: transcribe lo `por leer`, archiva lo que tiene destino claro y deja
+las dudas en `_sistema/preguntas.md`. Solo puede leer y escribir notas, y si no hay nada pendiente no gasta tokens.
+Inicia sesión una vez con `claude auth login` y prográmalo:
+```powershell
+.\scripts\instalar-archivado.ps1 -Horas 12
+```
+
+### Grabaciones desde el celular (opcional)
+[Syncthing](https://syncthing.net/) puede enviar la carpeta de la grabadora a `00_Bandeja/_entrada/grabaciones/`. Compártela como
+"solo enviar" en el celular y "solo recibir" en la PC: así, procesar un audio en la PC no lo borra del celular.
+
 ## Hoja de ruta
 | Fase | Qué incluye | Estado |
 |---|---|---|
 | 0. Arranque | Estructura de la bóveda, plantillas y script de conversión | Terminada |
-| 1. Memoria única | Migrar el contexto de los proyectos, con índices y enlaces entre temas | En curso |
-| 2. Captura automática | La conversión se dispara sola al soltar un archivo | Pendiente |
+| 1. Memoria única | Migrar el contexto de los proyectos, con índices y enlaces entre temas | Terminada |
+| 2. Captura automática | La conversión se dispara sola al soltar un archivo | Terminada |
 | 3. Comandos | Traspaso de contexto entre herramientas y modelo según la tarea | Pendiente |
-| 4. Celular y conexiones | Syncthing, Calendar, Notion y notificaciones | Pendiente |
+| 4. Celular y conexiones | Syncthing (listo), Google Calendar y notificaciones | En curso |
 | 5. Interfaz | Voz, página web y finanzas personales | Pendiente |
 
 Este README se actualiza al cerrar cada fase.
