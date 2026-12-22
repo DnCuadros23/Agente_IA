@@ -28,10 +28,10 @@ contexto de todos los proyectos, automatice la captura y las tareas repetitivas,
 | # | Objetivo específico | Se cumple cuando… | Estado |
 |---|---|---|---|
 | 1 | Memoria única | hay al menos 4 proyectos migrados y enlazados entre sí | Cumplido |
-| 2 | Captura automática | un archivo en la entrada se convierte y archiva sin pasos manuales | En curso |
-| 3 | Traspaso de contexto | se pasa del chat al agente, y al revés, con un solo bloque de texto | En curso |
-| 4 | Uso eficiente de modelos | las tareas simples usan por defecto el modelo más económico | Pendiente |
-| 5 | Conexiones | los audios del celular se transcriben solos y hay conexión con Calendar y Notion | Pendiente |
+| 2 | Captura automática | un archivo en la entrada se convierte y archiva sin pasos manuales | Cumplido |
+| 3 | Contexto a mano | un comando carga en qué va un proyecto y qué sigue | Cumplido |
+| 4 | Uso eficiente de modelos | las tareas simples usan por defecto el modelo más económico | En curso |
+| 5 | Conexiones | los audios del celular se transcriben solos y hay conexión con Google Calendar | Cumplido |
 | 6 | Interfaz simple | se puede usar por voz y desde una página web | Pendiente |
 | 7 | Instalable por otros | otra persona lo instala siguiendo solo este README | En curso |
 
@@ -97,7 +97,7 @@ avisan además en `_sistema/preguntas.md`. Cuando la nota se archiva en su desti
 ├── 03_Areas/            ← temas continuos (deporte, finanzas…)
 ├── 04_Recursos/         ← material de referencia
 ├── 05_Archivo/          ← lo terminado
-├── _sistema/            ← plantillas, bitácora, pendientes y resúmenes semanales
+├── _sistema/            ← plantillas, bitácora, pendientes, agenda, diario y resúmenes
 └── INICIO.md            ← mapa general: una línea por proyecto o curso
 ```
 
@@ -201,8 +201,8 @@ Para quitarlo: `.\scripts\instalar-diario.ps1 -Quitar`.
 | 0. Arranque | Estructura de la bóveda, plantillas y script de conversión | Terminada |
 | 1. Memoria única | Migrar el contexto de los proyectos, con índices y enlaces entre temas | Terminada |
 | 2. Captura automática | La conversión se dispara sola al soltar un archivo | Terminada |
-| 3. Comandos | Guardar lo trabajado, cargar el contexto de un proyecto y resumir la semana | En curso |
-| 4. Celular y conexiones | Syncthing (listo), Google Calendar y notificaciones | En curso |
+| 3. Comandos | Guardar lo trabajado, cargar el contexto de un proyecto y resumir la semana | Terminada |
+| 4. Celular y conexiones | Syncthing, Google Calendar, avisos, resumen del día y diario | Terminada |
 | 5. Interfaz | Voz, página web y finanzas personales | Pendiente |
 
 Este README se actualiza al cerrar cada fase.
