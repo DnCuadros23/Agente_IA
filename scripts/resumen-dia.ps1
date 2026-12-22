@@ -80,7 +80,7 @@ foreach ($intento in 1..2) {
     try {
         $datos = ($respuesta -join "`n") | ConvertFrom-Json
         $uso = $datos.usage
-        Anotar "Intento ${intento}: $($datos.num_turns) turnos, $([int]($datos.duration_ms / 1000)) s, salida $($uso.output_tokens) tokens, equivalente API USD $($datos.total_cost_usd)"
+        Anotar "Intento ${intento}: $($datos.num_turns) turnos, $([int]($datos.duration_ms / 1000)) s, entrada $($uso.input_tokens) + caché nueva $($uso.cache_creation_input_tokens) + caché leída $($uso.cache_read_input_tokens), salida $($uso.output_tokens) tokens, equivalente API USD $($datos.total_cost_usd)"
         if (-not $datos.is_error) { $texto = [string]$datos.result }
     } catch { Anotar "Intento ${intento}: respuesta no válida: $($respuesta -join ' ')" }
     # Une las líneas partidas y quita negritas o viñetas
