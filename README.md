@@ -218,6 +218,6 @@ Cada corrida anota su gasto en `_sistema/logs/`.
 | 2. Captura automática | La conversión se dispara sola al soltar un archivo | Terminada |
 | 3. Comandos | Guardar lo trabajado, cargar el contexto de un proyecto y resumir la semana | Terminada |
 | 4. Celular y conexiones | Syncthing, Google Calendar, avisos, resumen del día y diario | Terminada |
-| 5. Interfaz | Voz, página web y finanzas personales | Pendiente |
+| 5. Interfaz | [Agentics](docs/arquitectura-web.md): página web, voz y finanzas personales | En diseño |
 
 Este README se actualiza al cerrar cada fase.
